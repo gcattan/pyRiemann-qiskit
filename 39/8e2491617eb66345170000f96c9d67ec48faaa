@@ -1,0 +1,23 @@
+pyriemann_qiskit/classification/algorithms/nearest_convex_hull.py
+  s_e7a10fc828f82f::t_c79ad25da0c5dd 116-117
+doc/whatsnew.rst
+  s_e7a10fc828f82f::t_c79ad25da0c5dd 28-29
+tests/test_classification.py
+  s_e7a10fc828f82f::t_c79ad25da0c5dd 311-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "398e2491617eb66345170000f96c9d67ec48faaa",
+  "prompts": {},
+  "sessions": {
+    "s_e7a10fc828f82f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e39eeca-7623-4ece-be55-06776c1832bf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
