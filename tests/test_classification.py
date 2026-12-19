@@ -268,6 +268,7 @@ class TestNCHClassical(BinaryFVT):
             ),
             NearestConvexHull(n_samples_per_hull=3, subsampling="min"),
             NearestConvexHull(subsampling="full"),
+            NearestConvexHull(n_samples_per_hull=5, subsampling="sparse"),
         ]
         return [
             {
@@ -472,3 +473,26 @@ def test_svm_with_calibration():
     clf = CalibratedClassifierCV(clf, ensemble=False).fit(X, y)
     np.testing.assert_allclose(clf.predict_proba(X).sum(axis=1), 1)
     np.testing.assert_array_equal(clf.predict(X), y)
+
+
+# ---------------------------------------------------------------------------
+# NCH "sparse" subsampling
+# ---------------------------------------------------------------------------
+
+
+def test_nch_sparse_without_penalty_is_min(get_dataset):
+    X, y = get_dataset(20, 3, 2, "rand_cov")
+    params = dict(n_jobs=1, n_samples_per_hull=4)
+    nch_min = NearestConvexHull(subsampling="min", sparsity=5, **params)
+    nch_sparse = NearestConvexHull(subsampling="sparse", sparsity=0, **params)
+    nch_min.fit(X, y)
+    nch_sparse.fit(X, y)
+    np.testing.assert_array_equal(nch_min.transform(X[:5]), nch_sparse.transform(X[:5]))
+
+
+def test_quantic_nch_forwards_sparsity():
+    q = QuanticNCH(subsampling="sparse", sparsity=0.5, quantum=False)
+    q.fit(X=np.array([[0], [1]]), y=np.array([0, 1]))
+    clf = q._init_algo(n_features=1)
+    assert clf.subsampling == "sparse"
+    assert clf.sparsity == 0.5

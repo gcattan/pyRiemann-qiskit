@@ -30,6 +30,7 @@ class QuanticNCH(QuanticClassifierBase):
         :class:`qiskit_algorithms.optimizers.SciPyOptimizer` instead of a
         `qiskit_optimization.algorithms.OptimizationAlgorithm`.
         Add `backend` and `pkit_optimizer` parameters.
+        Add "sparse" subsampling and `sparsity` parameter.
         `predict` returns the original labels instead of class indices.
 
     Parameters
@@ -65,10 +66,13 @@ class QuanticNCH(QuanticClassifierBase):
     n_samples_per_hull : int, default=15
         Defines how many samples are used to build a hull. -1 will include
         all samples per class.
-    subsampling : {"min", "random"}, default="min"
+    subsampling : {"min", "random", "full", "sparse"}, default="min"
         Subsampling strategy of training set to estimate distance to hulls.
         "min" estimates hull using the n_samples_per_hull closest matrices.
         "random" estimates hull using n_samples_per_hull random matrices.
+        "full" computes hull on all the training matrices.
+        "sparse" starts from the same candidates as "min", and penalizes the
+        weights so that only few of them contribute to the hull.
     qaoa_optimizer : SciPyOptimizer, default=SLSQP()
         An instance of a scipy optimizer to find the optimal weights for the
         parametric circuit (ansatz).
@@ -103,6 +107,10 @@ class QuanticNCH(QuanticClassifierBase):
         `i0`, `gamma`, `beta`, `n_replicas`). If None, one is constructed
         with default hyperparameters (`PBitTFIsingOptimizer` if `quantum`,
         `PBitClassicalOptimizer` otherwise).
+    sparsity : float, default=0.2
+        Strength of the penalty when subsampling is set to "sparse", ignored
+        otherwise. 0 is equivalent to "min", and large values, typically above 1,
+        keep a single matrix.
 
     References
     ----------
@@ -131,6 +139,7 @@ class QuanticNCH(QuanticClassifierBase):
         qaoacv_implementation=None,
         backend="qiskit",
         pkit_optimizer=None,
+        sparsity=0.2,
     ):
         QuanticClassifierBase.__init__(
             self, quantum, q_account_token, verbose, shots, None, seed
@@ -153,6 +162,7 @@ class QuanticNCH(QuanticClassifierBase):
         self.qaoacv_implementation = qaoacv_implementation
         self.backend = backend
         self.pkit_optimizer = pkit_optimizer
+        self.sparsity = sparsity
 
     def _init_algo(self, n_features):
         self._log("Nearest Convex Hull Classifier initiating algorithm")
@@ -179,6 +189,7 @@ class QuanticNCH(QuanticClassifierBase):
             subsampling=self.subsampling,
             seed=self.seed,
             optimizer=self._optimizer,
+            sparsity=self.sparsity,
         )
 
         return classifier

@@ -23,7 +23,7 @@ from .docplex import ClassicalOptimizer
 
 
 def qdistance_logeuclid_to_convex_hull(
-    A, B, optimizer=ClassicalOptimizer(), resolution_bounds=None
+    A, B, optimizer=ClassicalOptimizer(), resolution_bounds=None, sparsity=0.0
 ):
     """Log-Euclidean distance to a convex hull of SPD matrices.
 
@@ -44,6 +44,10 @@ def qdistance_logeuclid_to_convex_hull(
         Integer upper bounds to evaluate for an integer encoded optimizer.
         The configured bound must be included. The result uses the stage with
         the smallest original Log-Euclidean distance.
+    sparsity : float, default=0.0
+        Strength of the penalty favouring weights concentrated on few matrices.
+        See :func:`weights_logeuclid_to_convex_hull`. The penalty only affects
+        the weights: it is not included in the returned distance.
 
     Returns
     -------
@@ -55,6 +59,8 @@ def qdistance_logeuclid_to_convex_hull(
     Notes
     -----
     .. versionadded:: 0.2.0
+    .. versionchanged:: 0.7.0
+        Add `sparsity` parameter.
 
     References
     ----------
@@ -67,7 +73,7 @@ def qdistance_logeuclid_to_convex_hull(
 
     """
     weights = weights_logeuclid_to_convex_hull(
-        A, B, optimizer, resolution_bounds=resolution_bounds
+        A, B, optimizer, resolution_bounds=resolution_bounds, sparsity=sparsity
     )
     # compute nearest matrix
     C = mean_logeuclid(A, weights)
@@ -77,7 +83,7 @@ def qdistance_logeuclid_to_convex_hull(
 
 
 def weights_logeuclid_to_convex_hull(
-    A, B, optimizer=ClassicalOptimizer(), resolution_bounds=None
+    A, B, optimizer=ClassicalOptimizer(), resolution_bounds=None, sparsity=0.0
 ):
     """Weights for Log-Euclidean distance to a convex hull of SPD matrices.
 
@@ -97,8 +103,16 @@ def weights_logeuclid_to_convex_hull(
     resolution_bounds : sequence of int or None, default=None
         Integer upper bounds to evaluate for an integer encoded optimizer.
         The configured bound must be included. The returned weights minimize
-        the original Log-Euclidean distance among the evaluated resolutions.
-
+        the original Log-Euclidean distance among the evaluated resolutions,
+        minus the sparsity penalty if any.
+    sparsity : float, default=0.0
+        Strength of the penalty favouring weights concentrated on few matrices.
+        The penalty subtracts ``sparsity * s * sum(weights ** 2)`` from the squared
+        distance, where ``s`` is the mean squared distance between B and the
+        matrices of A. With 0, weights are those of the closest matrix of the
+        hull. Large values, typically above 1, select a single matrix. A positive
+        value can make the problem non-convex, in which case a local optimizer
+        may return a local minimum.
 
     Returns
     -------
@@ -113,6 +127,8 @@ def weights_logeuclid_to_convex_hull(
     .. versionchanged:: 0.2.0
         Rename from `logeucl_dist_convex` to `weights_logeuclid_to_convex_hull`.
         Add linear constraint on weights (sum = 1).
+    .. versionchanged:: 0.7.0
+        Add `sparsity` parameter.
 
     References
     ----------
@@ -124,8 +140,16 @@ def weights_logeuclid_to_convex_hull(
         http://ibmdecisionoptimization.github.io/docplex-doc/cp/creating_model.html
 
     """
+    if sparsity < 0:
+        raise ValueError("sparsity must be non-negative")
+
     n_matrices, _, _ = A.shape
     matrices = range(n_matrices)
+
+    # Scale the penalty by the data, so that sparsity is dimensionless.
+    penalty = 0.0
+    if sparsity > 0:
+        penalty = sparsity * np.mean([distance_logeuclid(a, B) ** 2 for a in A])
 
     def trace_prod_log(m1, m2):
         return np.trace(logm(m1) @ logm(m2))
@@ -133,7 +157,7 @@ def weights_logeuclid_to_convex_hull(
     configured_bound, bounds = _get_bounds(optimizer, resolution_bounds)
 
     best_weights = None
-    best_distance = np.inf
+    best_score = np.inf
     evaluation_history = []
     for bound in bounds:
         stage_optimizer = optimizer
@@ -157,7 +181,10 @@ def weights_logeuclid_to_convex_hull(
         )
         w_log_b_log_a = prob.sum(w[i] * trace_prod_log(B, A[i]) for i in matrices)
         target_log_norm = trace_prod_log(B, B)
-        prob.set_objective("min", wt_log_a_log_a - 2 * w_log_b_log_a + target_log_norm)
+        objective = wt_log_a_log_a - 2 * w_log_b_log_a + target_log_norm
+        if penalty > 0:
+            objective -= penalty * prob.sum(w[i] * w[i] for i in matrices)
+        prob.set_objective("min", objective)
         if bound is None:
             prob.add_constraint(prob.sum(w) == 1)
         else:
@@ -181,9 +208,10 @@ def weights_logeuclid_to_convex_hull(
                 )
                 continue
         distance = distance_logeuclid(mean_logeuclid(A, weights), B)
-        if distance < best_distance:
+        score = distance**2 - penalty * np.sum(np.square(weights))
+        if score < best_score:
             best_weights = weights
-            best_distance = distance
+            best_score = score
         evaluation_history.extend(
             getattr(
                 stage_optimizer,

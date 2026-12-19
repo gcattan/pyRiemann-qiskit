@@ -37,6 +37,11 @@ v0.7.0 (dev)
   10-s blocks (2-8 s), and new pipelines (QSD+TL, plain MDM, quantum-kernel
   baseline).
 
+- Add ``subsampling="sparse"`` to ``NearestConvexHull`` and ``QuanticNCH``, with a
+  ``sparsity`` parameter: the hull weights are penalized so that only few of the
+  closest matrices contribute. The convex-hull distance functions accept the same
+  ``sparsity`` parameter, 0 (no penalty) by default.
+
 - Remove obsolete ``_training_input`` attribute and ``_split_classes`` helper
   from ``QuanticClassifierBase``, simplifying ``fit()`` to read feature dimensions directly.
 - Correct integer convex-hull weights to enforce the simplex at the integer

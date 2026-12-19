@@ -29,6 +29,8 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
         Added optimizer parameter
     .. versionchanged:: 0.6.0
         Moved to algorithms sub-package
+    .. versionchanged:: 0.7.0
+        Added "sparse" subsampling and sparsity parameter
 
     Parameters
     ----------
@@ -41,17 +43,25 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
         Number of matrices used to build a hull.
         -1 will include all matrices per class.
         If subsampling is "full", this parameter is defaulted to -1.
-    subsampling : {"min", "random", "full"}, default="min"
+        If subsampling is "sparse", this is the number of candidate matrices.
+    subsampling : {"min", "random", "full", "sparse"}, default="min"
         Strategy to subsample the training set to estimate the hull,
         when computing the distance to hulls:
 
         - "full" computes the hull on the entire training matrices, as in [1]_;
         - "min" estimates hull using the n_samples_per_hull closest matrices;
-        - "random" estimates hull using n_samples_per_hull random matrices.
+        - "random" estimates hull using n_samples_per_hull random matrices;
+        - "sparse" starts from the same candidates as "min", and penalizes the
+          weights so that only few of them contribute to the hull.
     seed : float, default=None
         Optional random seed to use when subsampling is set to "random".
     optimizer : pyQiskitOptimizer, default=ClassicalOptimizer()
         An instance of :class:`pyriemann_qiskit.optimization.docplex.pyQiskitOptimizer`.
+    sparsity : float, default=0.2
+        Strength of the penalty when subsampling is set to "sparse", ignored
+        otherwise. 0 is equivalent to "min", and large values, typically above 1,
+        keep a single matrix. See
+        :func:`pyriemann_qiskit.optimization.distance.weights_logeuclid_to_convex_hull`.
 
     References
     ----------
@@ -73,6 +83,7 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
         subsampling="min",
         seed=None,
         optimizer=None,
+        sparsity=0.2,
     ):
         self.n_jobs = n_jobs
         self.n_samples_per_hull = n_samples_per_hull
@@ -81,8 +92,9 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
         self.subsampling = subsampling
         self.seed = seed
         self.optimizer = optimizer if optimizer is not None else ClassicalOptimizer()
+        self.sparsity = sparsity
 
-        if subsampling not in ["min", "random", "full"]:
+        if subsampling not in ["min", "random", "full", "sparse"]:
             raise ValueError(f"Unknown subsampling type {subsampling}.")
 
         if subsampling == "full":
@@ -116,6 +128,7 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
     def _process_sample_min_hull(self, x):
         """Finds the closest matrices and uses them to build a single hull per class"""
         dists = []
+        sparsity = self.sparsity if self.subsampling == "sparse" else 0.0
 
         for c in self.classes_:
             dist = distance(self.matrices_per_class_[c], x, metric="logeuclid")[:, 0]
@@ -123,7 +136,10 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
             indexes = np.argsort(dist)[0 : self.n_samples_per_hull]
 
             d = qdistance_logeuclid_to_convex_hull(
-                self.matrices_per_class_[c][indexes], x, self.optimizer
+                self.matrices_per_class_[c][indexes],
+                x,
+                self.optimizer,
+                sparsity=sparsity,
             )
 
             dists.append(d)
@@ -159,7 +175,7 @@ class NearestConvexHull(ClassifierMixin, TransformerMixin, BaseEstimator):
         """Helper to predict the distance. Equivalent to transform."""
         dists = []
 
-        if self.subsampling == "min" or self.subsampling == "full":
+        if self.subsampling in ["min", "full", "sparse"]:
             self._process_sample = self._process_sample_min_hull
         elif self.subsampling == "random":
             self._process_sample = self._process_sample_random_hull

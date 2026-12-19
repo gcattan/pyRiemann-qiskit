@@ -449,3 +449,48 @@ def test_single_excitation_hull_shot_sampler_is_feasible():
     assert weights.sum() == pytest.approx(1, abs=1e-12)
     assert np.all(weights >= 0)
     assert optimizer.valid_fraction_ == pytest.approx(1, abs=1e-12)
+
+
+def test_sparsity_concentrates_hull_weights(get_covmats):
+    """Penalty goes from the closest hull matrix to the closest matrix of the set."""
+    covmats = get_covmats(7, 3)
+    A, B = covmats[:6], covmats[6]
+    optimizer = ClassicalOptimizer(SLSQP())
+
+    weights = [
+        weights_logeuclid_to_convex_hull(A, B, optimizer, sparsity=sparsity)
+        for sparsity in [0, 0.2, 5]
+    ]
+    for w in weights:
+        assert w.sum() == pytest.approx(1, abs=1e-6)
+        assert np.all(w >= -1e-6)
+    concentration = [np.sum(w**2) for w in weights]
+    assert concentration[0] <= concentration[1] + 1e-6
+    assert concentration[1] <= concentration[2] + 1e-6
+    assert np.max(weights[2]) == pytest.approx(1, abs=1e-4)
+
+
+def test_sparsity_is_not_included_in_hull_distance(get_covmats):
+    covmats = get_covmats(5, 3)
+    A, B = covmats[:4], covmats[4]
+    optimizer = ClassicalOptimizer(SLSQP())
+    weights = weights_logeuclid_to_convex_hull(A, B, optimizer, sparsity=0.2)
+    distance = qdistance_logeuclid_to_convex_hull(A, B, optimizer, sparsity=0.2)
+    assert distance == pytest.approx(distance_logeuclid(mean_logeuclid(A, weights), B))
+    assert distance >= qdistance_logeuclid_to_convex_hull(A, B, optimizer) - 1e-6
+
+
+def test_sparsity_is_dimensionless(get_covmats):
+    """Scaling the logarithms of the matrices does not change the weights."""
+    covmats = get_covmats(5, 3)
+    A, B = covmats[:4], covmats[4]
+    optimizer = ClassicalOptimizer(SLSQP(ftol=1e-12))
+    weights = weights_logeuclid_to_convex_hull(A, B, optimizer, sparsity=0.1)
+    squared = weights_logeuclid_to_convex_hull(A @ A, B @ B, optimizer, sparsity=0.1)
+    np.testing.assert_allclose(weights, squared, atol=1e-3)
+
+
+def test_negative_sparsity_is_rejected(get_covmats):
+    covmats = get_covmats(3, 2)
+    with pytest.raises(ValueError, match="non-negative"):
+        weights_logeuclid_to_convex_hull(covmats[:2], covmats[2], sparsity=-1)
