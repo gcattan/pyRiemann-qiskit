@@ -1,0 +1,30 @@
+doc/whatsnew.rst
+  s_e7a10fc828f82f::t_b55afe8ad9bf5e 40-44
+pyriemann_qiskit/classification/wrappers/quantic_nch.py
+  s_e7a10fc828f82f::t_b55afe8ad9bf5e 33,69,73-75,110-113,142,165,192
+pyriemann_qiskit/optimization/distance.py
+  s_e7a10fc828f82f::t_b55afe8ad9bf5e 26,47-50,62-63,76,86,106-115,130-131,143-145,149-153,160,184-187,211-212,214
+pyriemann_qiskit/classification/algorithms/nearest_convex_hull.py
+  s_e7a10fc828f82f::t_b55afe8ad9bf5e 32-33,46-47,53-55,60-64,86,95,97,131,139-142,178
+tests/test_classification.py
+  s_e7a10fc828f82f::t_04f0915caf3c51 271,476-487,491-498
+  s_e7a10fc828f82f::t_0e48185a0dcabf 488-490
+tests/test_utils_distance.py
+  s_e7a10fc828f82f::t_04f0915caf3c51 452-496
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0ea33beb59823d70374d469a92dd703880d0ec29",
+  "prompts": {},
+  "sessions": {
+    "s_e7a10fc828f82f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e39eeca-7623-4ece-be55-06776c1832bf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
