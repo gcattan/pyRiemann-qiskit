@@ -1,0 +1,25 @@
+doc/whatsnew.rst
+  s_8d5779dc52fc05::t_ad3b61027363f2 40-41
+pyriemann_qiskit/classification/wrappers/quantic_vqc.py
+  s_8d5779dc52fc05::t_ce36e5b1d0a371 61-62,133-134
+pytest.ini
+  s_8d5779dc52fc05::t_f64ccdf72be9a8 6
+tests/test_classification.py
+  s_8d5779dc52fc05::t_770b06f6b9a33b 185-187,275-277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "49888b7839191759cb7fa264193df63d7f033306",
+  "prompts": {},
+  "sessions": {
+    "s_8d5779dc52fc05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd1144e5-6a45-4af8-8789-b5af0c388ac4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
