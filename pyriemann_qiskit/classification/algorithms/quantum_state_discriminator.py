@@ -104,9 +104,9 @@ class QuantumStateDiscriminator(ClassifierMixin, BaseEstimator):
     .. versionadded:: 0.5.0
     .. versionchanged:: 0.6.0
         Moved to algorithms sub-package
-    .. versionchanged:: 0.6.0
+    .. versionchanged:: 0.7.0
         Add ``covariance`` to support time-locked (ERP) paradigms
-    .. versionchanged:: 0.6.0
+    .. versionchanged:: 0.7.0
         Delegate covariance estimation to pyriemann; ``n_jobs`` is now
         unused. With ``covariance="cov"``, covariance semantics therefore
         follow the selected pyriemann estimator rather than the previous

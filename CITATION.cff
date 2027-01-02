@@ -3,8 +3,8 @@ title: pyRiemann-qiskit
 message: >-
   If you use this software, please cite it using the metadata from this file.
 type: software
-version: 0.6.0
-date-released: "2026-07-04"
+version: 0.7.0
+date-released: "2027-01-02"
 url: "https://github.com/pyRiemann/pyRiemann-qiskit"
 repository-code: "https://github.com/pyRiemann/pyRiemann-qiskit"
 license: BSD-3-Clause

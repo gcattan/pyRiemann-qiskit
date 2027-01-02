@@ -5,8 +5,8 @@
 What's new in the package
 =========================
 
-v0.7.0 (dev)
-------------
+v0.7.0
+------
 
 - Fix ``QuanticClassifierBase.predict_proba`` for nested classifiers without
   ``predict_proba``: probabilities are normalized per sample, and predictions
@@ -37,6 +37,16 @@ v0.7.0 (dev)
 - Fix ``JudgeClassifier.predict_proba``, which raised a ``TypeError``. The judge is
   used when the predicted labels differ, as in ``predict``. Classes that the judge
   has not seen during ``fit`` have a null probability.
+- Fix ``SymbFidelityStatevectorKernel``: the diagonal of the kernel matrix was left
+  at zero when a set was compared with itself, and the last rows were left at zero
+  when the number of samples was not a multiple of ``n_jobs``. Results obtained with
+  this kernel can change.
+- Fix ``NdRobustScaler.transform``, which overwrote its input. It now returns a new
+  array: code that relied on the input being scaled in place must use the returned
+  value. Integer inputs now give float outputs.
+- ``QuantumStateDiscriminator`` supports time-locked paradigms, such as P300, with the
+  new ``covariance`` parameter ("cov", "erp" or "hankel"). Covariances are estimated
+  by pyRiemann, and ``n_jobs`` is no longer used.
 - Add ``SelfAlignAdapter`` in ``pyriemann_qiskit.utils.transfer``: each subject
   is re-centered and re-scaled on its own trials, without labels, and the
   prediction batch is aligned the same way. ``TLCrossSubjectEvaluation`` now
@@ -44,6 +54,9 @@ v0.7.0 (dev)
 - Resting-state examples: seeded runs, a Rodrigues2017 epoch window inside the
   10-s blocks (2-8 s), and new pipelines (QSD+TL, plain MDM, quantum-kernel
   baseline).
+- Add ``generate_subject_signal`` in ``pyriemann_qiskit.utils.dataset``, to generate
+  the synthetic signal of one subject. Deprecate ``MockDataset``, which will be
+  removed in 0.8.0.
 
 - Remove obsolete ``_training_input`` attribute and ``_split_classes`` helper
   from ``QuanticClassifierBase``, simplifying ``fit()`` to read feature dimensions directly.
@@ -86,6 +99,14 @@ v0.7.0 (dev)
   ``qiskit_optimization.algorithms.OptimizationAlgorithm``. Support for ``ADMMOptimizer``
   in ``qmean_logeuclid`` has been dropped, as it had no equivalent in the new dependency;
   ``ClassicalOptimizer()`` (COBYLA-based) is now the sole default.
+
+- Bump qiskit to 2.6.1, qiskit-machine-learning to 0.9.1, qiskit-ibm-runtime to 0.53.0,
+  qiskit-aer and qiskit-aer-gpu to 0.18.4, pyRiemann to 0.12, cvxpy to 1.9.3, moabb to
+  1.7.2, mne to 1.13.2 and mne-bids to 0.21.0
+
+Details:
+
+https://github.com/pyRiemann/pyRiemann-qiskit/releases/tag/v0.7.0
 
 v0.6.0
 ----------------

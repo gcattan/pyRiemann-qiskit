@@ -141,6 +141,7 @@ Optimizers
     :template: class.rst
 
     anderson_optimizer.AndersonAccelerationOptimizer
+    cobyla_optimizer.CobylaOptimizer
     riemannian_adam.RiemannianAdamOptimizer
 
 
@@ -257,6 +258,7 @@ Transfer Learning
     :template: class.rst
 
     Adapter
+    SelfAlignAdapter
     TLCrossSubjectEvaluation
 
 
