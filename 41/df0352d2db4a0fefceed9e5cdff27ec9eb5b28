@@ -1,0 +1,13 @@
+tests/test_ensemble.py
+  55ffcc4ede0d705f 4,7,161,176,179-217
+pyriemann_qiskit/ensemble.py
+  55ffcc4ede0d705f 109-111,123-126,129-136
+doc/whatsnew.rst
+  55ffcc4ede0d705f 34-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "41df0352d2db4a0fefceed9e5cdff27ec9eb5b28",
+  "prompts": {}
+}
