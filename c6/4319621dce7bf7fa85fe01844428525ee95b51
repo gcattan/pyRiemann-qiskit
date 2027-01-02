@@ -1,0 +1,23 @@
+doc/whatsnew.rst
+  s_8d5779dc52fc05::t_998a0fbec79cb9 40-43
+pyriemann_qiskit/utils/quantum_provider.py
+  s_8d5779dc52fc05::t_ba9ca1cd47ee1b 10,269-270,304-308,310-311
+tests/test_quantum_provider.py
+  s_8d5779dc52fc05::t_35d827fe3b9856 3-9,11-17,47-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c64319621dce7bf7fa85fe01844428525ee95b51",
+  "prompts": {},
+  "sessions": {
+    "s_8d5779dc52fc05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd1144e5-6a45-4af8-8789-b5af0c388ac4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
