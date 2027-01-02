@@ -1,0 +1,21 @@
+examples/ERP/noplot_classify_P300_bi_quantum_mdm.py
+  s_8d5779dc52fc05::t_2ff763bf438553 30,64-70,72,100,103-104,152-155
+examples/ERP/noplot_classify_P300_nch.py
+  s_8d5779dc52fc05::t_6cae31f74a9a22 28,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2967ff6b515b6ee4bb9fabd8c0e4fb1d23ccef0b",
+  "prompts": {},
+  "sessions": {
+    "s_8d5779dc52fc05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd1144e5-6a45-4af8-8789-b5af0c388ac4",
+        "model": "unknown"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
