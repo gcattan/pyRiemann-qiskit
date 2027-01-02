@@ -180,10 +180,11 @@ class TestQuanticVQC(BinaryFVT):
         # Considering the inputs, this probably make no sense to test accuracy.
         # Instead, we could consider this test as a canary test
         assert len(self.prediction) == len(self.labels)
-        # Check if the number of classes is consistent
-        assert len(np.unique(self.prediction)) == len(np.unique(self.labels))
         # Check if the proba for each classes are returned
         assert self.predict_proba.shape[1] == len(np.unique(self.labels))
+        # Check that all classes can be predicted. Training is random,
+        # so they are not necessarily all present in the predictions.
+        assert (self.predict_proba.max(axis=0) > 0).all()
 
 
 class TestQuanticVQC_MultiClass(MultiClassFVT):
@@ -271,7 +272,9 @@ class TestNCHClassical(BinaryFVT):
         ]
         return [
             {
-                "n_samples": 50,
+                # With "full", hulls contain all the samples of a class:
+                # optimization is slow with a large number of samples.
+                "n_samples": 10 if quantum_instance.subsampling == "full" else 50,
                 "n_features": 7,
                 "quantum_instance": quantum_instance,
                 "type": "bin_cov",

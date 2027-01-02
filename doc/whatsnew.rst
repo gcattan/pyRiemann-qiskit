@@ -34,6 +34,8 @@ v0.7.0 (dev)
   before averaging, so every trial has the same weight in its class state
   whatever its power. Before, the covariances were averaged and normalized
   afterwards.
+- Fix ``QuanticVQC`` with more than two classes: only the first two classes were
+  predicted, and the other ones had a null probability.
 - Fix ``JudgeClassifier.predict_proba``, which raised a ``TypeError``. The judge is
   used when the predicted labels differ, as in ``predict``. Classes that the judge
   has not seen during ``fit`` have a null probability.

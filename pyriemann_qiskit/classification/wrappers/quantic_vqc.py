@@ -58,6 +58,8 @@ class QuanticVQC(QuanticClassifierBase):
     .. versionchanged:: 0.6.0
         Pass ``pass_manager`` to ``VQC`` for Qiskit 2.x transpilation.
         Moved to :mod:`pyriemann_qiskit.classification.wrappers.quantic_vqc`.
+    .. versionchanged:: 0.7.0
+        Fix: only the first two classes were predicted in multi-class classification.
 
     See Also
     --------
@@ -128,6 +130,8 @@ class QuanticVQC(QuanticClassifierBase):
             ansatz=var_form,
             sampler=self._quantum_instance,
             num_qubits=n_features,
+            # VQC assumes two classes by default
+            output_shape=len(self.classes_),
             callback=_callback,
             pass_manager=pass_manager,
         )
