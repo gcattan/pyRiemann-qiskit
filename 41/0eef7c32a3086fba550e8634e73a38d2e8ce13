@@ -1,0 +1,23 @@
+.github/workflows/testing.yml
+  s_8d5779dc52fc05::t_7e01ef2ab94bd6 54-57
+.github/scripts/download_mne_sample.py
+  s_8d5779dc52fc05::t_7e01ef2ab94bd6 1-17
+.github/workflows/deploy_ghpages.yml
+  s_8d5779dc52fc05::t_7e01ef2ab94bd6 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "410eef7c32a3086fba550e8634e73a38d2e8ce13",
+  "prompts": {},
+  "sessions": {
+    "s_8d5779dc52fc05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd1144e5-6a45-4af8-8789-b5af0c388ac4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gregoire CATTAN <gregoire.cattan@ibm.com>"
+    }
+  }
+}
