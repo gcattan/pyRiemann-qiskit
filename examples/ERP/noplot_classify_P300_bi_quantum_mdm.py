@@ -16,8 +16,6 @@ qiskit-aer. It is only available on Linux.
 
 pip install qiskit-aer-gpu
 
-pip install moabb==0.5.0
-
 """
 
 # Author: Anton Andreev
@@ -29,7 +27,7 @@ pip install moabb==0.5.0
 import seaborn as sns
 from matplotlib import pyplot as plt
 from moabb import set_log_level
-from moabb.datasets import BNCI2014009
+from moabb.datasets import BNCI2014_009
 from moabb.evaluations import WithinSessionEvaluation
 from moabb.paradigms import P300
 
@@ -63,15 +61,15 @@ paradigm = P300()
 
 # Datasets:
 # name, electrodes, subjects
-# bi2013a	    16	24 (normal)
-# bi2014a    	16	64 (usually low performance)
-# BNCI2014009	16	10 (usually high performance)
-# BNCI2014008	 8	 8
-# BNCI2015003	 8	10
-# bi2015a        32  43
-# bi2015b        32  44
+# BI2013a	    16	24 (normal)
+# BI2014a    	16	64 (usually low performance)
+# BNCI2014_009	16	10 (usually high performance)
+# BNCI2014_008	 8	 8
+# BNCI2015_003	 8	10
+# BI2015a        32  43
+# BI2015b        32  44
 
-datasets = [BNCI2014009()]
+datasets = [BNCI2014_009()]
 
 # reduce the number of subjects, the Quantum pipeline takes a lot of time
 # if executed on the entire dataset
@@ -99,11 +97,11 @@ labels_dict = {"Target": 1, "NonTarget": 0}
 pipelines = {}
 
 pipelines["mean=qlogeuclid/distance=logeuclid"] = QuantumMDMWithRiemannianPipeline(
-    metric="mean", quantum=quantum
+    metric={"mean": "qlogeuclid", "distance": "logeuclid"}, quantum=quantum
 )
 
-pipelines["mean=logeuclid/distance=qlogeuclid"] = QuantumMDMWithRiemannianPipeline(
-    metric="distance", quantum=quantum
+pipelines["mean=logeuclid/distance=qlogeuclid_hull"] = QuantumMDMWithRiemannianPipeline(
+    metric={"mean": "logeuclid", "distance": "qlogeuclid_hull"}, quantum=quantum
 )
 
 pipelines["Voting qlogeuclid"] = QuantumMDMVotingClassifier(quantum=quantum)
@@ -151,4 +149,8 @@ sns.pointplot(data=results, y="score", x="pipeline", ax=ax, palette="Set1").set(
 ax.set_ylabel("ROC AUC")
 ax.set_ylim(0.3, 1)
 
+# Split the long pipeline names over two lines
+labels = [label.get_text().replace("/", "\n") for label in ax.get_xticklabels()]
+ax.set_xticks(ax.get_xticks(), labels)
+plt.subplots_adjust(bottom=0.2)
 plt.show()
