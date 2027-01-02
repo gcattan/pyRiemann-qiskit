@@ -37,6 +37,10 @@ v0.7.0 (dev)
 - Fix ``JudgeClassifier.predict_proba``, which raised a ``TypeError``. The judge is
   used when the predicted labels differ, as in ``predict``. Classes that the judge
   has not seen during ``fit`` have a null probability.
+- Fix ``get_quantum_kernel``, which did not transpile the circuits of
+  ``FidelityQuantumKernel``. ``QuanticSVM`` raised an error with
+  ``use_fidelity_state_vector_kernel=False``, or with a backend other than
+  ``AerSimulator``.
 - Add ``SelfAlignAdapter`` in ``pyriemann_qiskit.utils.transfer``: each subject
   is re-centered and re-scaled on its own trials, without labels, and the
   prediction batch is aligned the same way. ``TLCrossSubjectEvaluation`` now

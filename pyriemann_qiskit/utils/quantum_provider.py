@@ -7,6 +7,7 @@ import pickle
 
 import joblib
 import numpy as np
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 from qiskit_aer.quantum_info import AerStatevector
 from qiskit_algorithms.state_fidelities import ComputeUncompute
@@ -265,6 +266,8 @@ def get_quantum_kernel(
     .. versionadded:: 0.3.0
     .. versionchanged:: 0.4.0
         Add support for qiskit-symb
+    .. versionchanged:: 0.7.0
+        Transpile the circuits of FidelityQuantumKernel for the backend
     """
     if use_fidelity_state_vector_kernel and isinstance(
         quantum_instance.backend, AerSimulator
@@ -298,7 +301,13 @@ def get_quantum_kernel(
                     Increase the number of shots to diminish the noise.""",
             )
     else:
+        # The sampler does not transpile circuits: without a pass manager,
+        # the backend receives the feature map as an unknown instruction.
+        pass_manager = generate_preset_pass_manager(
+            optimization_level=1, backend=quantum_instance.backend
+        )
         kernel = FidelityQuantumKernel(
-            feature_map=feature_map, fidelity=ComputeUncompute(quantum_instance)
+            feature_map=feature_map,
+            fidelity=ComputeUncompute(quantum_instance, transpiler=pass_manager),
         )
     return kernel
