@@ -173,19 +173,14 @@ pipelines[PIP.xDAWN_LDA.value] = make_pipeline(
 placeholder(PIP.xDAWN_LDA.value)
 
 pipelines[PIP.ERPCov_CvxMDM_Dist.value] = QuantumMDMWithRiemannianPipeline(
-    metric="distance", quantum=False
+    metric={"mean": "logeuclid", "distance": "qlogeuclid_hull"}, quantum=False
 )
 placeholder(PIP.ERPCov_CvxMDM_Dist.value)
 
 # Quantum Pipelines
 
 pipelines[PIP.ERPCov_QMDM_Dist.value] = QuantumMDMWithRiemannianPipeline(
-    metric="distance", quantum=True
-)
-placeholder(PIP.ERPCov_QMDM_Dist.value)
-
-pipelines[PIP.ERPCov_QMDM_Dist.value] = QuantumMDMWithRiemannianPipeline(
-    metric="distance", quantum=True
+    metric={"mean": "logeuclid", "distance": "qlogeuclid_hull"}, quantum=True
 )
 placeholder(PIP.ERPCov_QMDM_Dist.value)
 
@@ -201,9 +196,8 @@ placeholder(PIP.xDAWNCov_TsQSVC.value)
 
 pipelines[PIP.Judge_QMDM_MDM_TsLDA.value] = make_pipeline(
     JudgeClassifier(
-        pipelines[PIP.ERPCov_QMDM_Dist],
-        pipelines[PIP.xDAWNCov_MDM],
         pipelines[PIP.xDAWNCov_TsLDA],
+        [pipelines[PIP.ERPCov_QMDM_Dist], pipelines[PIP.xDAWNCov_MDM]],
     )
 )
 placeholder(PIP.Judge_QMDM_MDM_TsLDA.value)
